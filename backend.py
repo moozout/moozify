@@ -466,9 +466,7 @@ BUNDLE_FILES = [
     "icon.ico",
     "icon-celeste.png", "icon-celeste.ico", "icon-lila.png", "icon-lila.ico",
     "logo.svg",
-    "iniciar_android.sh",
     "requirements.txt",
-    "construir_exe.py",
     "README.md",
 ]
 

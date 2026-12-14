@@ -29,12 +29,6 @@ Descarga el APK de la sección **Releases**, o compílalo tú con `Compilar_APK.
 ```
 Luego abre `http://IP-del-servidor:8780` desde cualquier aparato de tu red y escribe el PIN.
 
-### Termux
-```bash
-chmod +x iniciar_android.sh
-./iniciar_android.sh
-```
-
 ## Aviso
 
 Moozify no incluye música. Obtiene el audio de fuentes de terceros mediante `yt-dlp` y
