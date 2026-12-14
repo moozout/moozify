@@ -430,7 +430,7 @@ android {
         applicationId "com.moozify.libre"
         minSdk 24
         targetSdk 34
-        versionCode 416
+        versionCode 1001
         versionName "3.9.6"
 
         ndk {

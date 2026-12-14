@@ -7,6 +7,7 @@ guardado en tu propio equipo.
 
 ## Qué trae
 
+- Interfaz en español e inglés (*English interface available*)
 - Playlists, Me gusta, cola, modos de repetición y estadísticas
 - Letra sincronizada y tarjetas para compartirla
 - Podcasts, con video, capítulos y velocidad

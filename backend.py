@@ -162,10 +162,24 @@ async def security_guard(request: Request, call_next):
             paired = check_pin(client, pin_header) == "ok"
         if not paired:
             if path == "/":
-                return HTMLResponse(PAIR_PAGE, headers={"Cache-Control": "no-store"})
+                return HTMLResponse(pair_page(request.headers.get("accept-language", "")), headers={"Cache-Control": "no-store"})
             return JSONResponse({"detail": "Dispositivo sin emparejar. Revisa el PIN."}, status_code=401)
     last_request = time.monotonic()
     return await call_next(request)
+
+
+def pair_page(languages: str) -> str:
+    """The page that asks for the PIN, in English when the browser does not prefer Spanish."""
+    page = PAIR_PAGE
+    if not languages.lower().startswith("es"):
+        for spanish, english in (
+            ('lang="es"', 'lang="en"'), ("Emparejar con Moozify", "Pair with Moozify"),
+            ("Escribe el PIN que aparece en Configuración, en el equipo donde corre Moozify.",
+             "Type the PIN shown in Settings on the computer running Moozify."),
+            (">Emparejar<", ">Pair<"),
+        ):
+            page = page.replace(spanish, english)
+    return page
 
 
 IS_FROZEN = getattr(sys, "frozen", False)

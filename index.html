@@ -1419,7 +1419,7 @@
     </div>
     <div class="np-meta-row">
       <div style="min-width:0;">
-        <div id="np-big-title" class="np-title" style="cursor:pointer;" onclick="openAlbumOfCurrent()">Listo</div>
+        <div id="np-big-title" class="np-title" style="cursor:pointer;" onclick="openAlbumOfCurrent()">Moozify</div>
         <div id="np-big-artist" class="np-artist" style="cursor:pointer;" onclick="queue[queueIndex] && openArtist(queue[queueIndex].artist)">Selecciona una canción</div>
       </div>
       <button id="np-like-btn" class="icon-btn" title="Me gusta" onclick="toggleLikeCurrent()">
@@ -1903,6 +1903,579 @@
 
   <audio id="audio-player" preload="auto" playsinline></audio>
 
+  <script>
+    // ---------- English mode: the interface is written in Spanish and translated as it appears ----------
+    const LANG = localStorage.getItem("moozify_lang") || (/^es/i.test(navigator.language) ? "es" : "en");
+    const LOCALE = LANG === "en" ? "en" : "es";
+    const setLanguage = lang => { localStorage.setItem("moozify_lang", lang); location.reload(); };
+
+    if (LANG === "en") (() => {
+      const WORDS = `Tu biblioteca|Your Library
+Explorar|Browse
+Biblioteca|Library
+Tus me gusta|Liked Songs
+Trasladar|Transfer
+Reproduciendo|Now playing
+Subtítulos y calidad|Subtitles and quality
+Listo|Done
+Selecciona una canción|Pick a song
+Letra sincronizada|Synced lyrics
+Ocultar|Hide
+Ampliar|Expand
+Sin reproducción activa.|Nothing is playing.
+Inicio|Home
+Buscar|Search
+Crear|Create
+Cambiar a audio|Switch to audio
+Cambiar a video|Switch to video
+Capítulos|Chapters
+Saltar ⏭|Skip ⏭
+Letra|Lyrics
+A continuación|Up next
+Abrir la fila|Open queue
+Créditos|Credits
+Fila de reproducción|Queue
+Borrar|Clear
+Editar|Edit
+Aleatorio|Shuffle
+Repetir|Repeat
+Temporizador|Sleep timer
+5 minutos|5 minutes
+10 minutos|10 minutes
+15 minutos|15 minutes
+30 minutos|30 minutes
+45 minutos|45 minutes
+1 hora|1 hour
+Al terminar|At the end of
+la canción|the song
+el episodio|the episode
+el podcast|the podcast
+Quitar temporizador|Turn off timer
+Velocidad|Speed
+Comentarios de YouTube|YouTube comments
+Cancelar|Cancel
+Guardado en|Saved in
+Guardado en...|Saved in...
+Nueva playlist|New playlist
+Canción|Song
+Editar letra|Edit lyrics
+Personalizar|Customize
+Copiar enlace|Copy link
+Instagram Historia|Instagram Story
+Compartir imagen|Share image
+Guardar imagen|Save image
+Elegir letras|Choose lyrics
+Continuar|Continue
+imágenes|images
+texto|text
+Más opciones de la canción|More song options
+Ver álbum|View album
+Ver artista|View artist
+Descargar para escuchar sin internet|Download to listen offline
+Dispositivos|Devices
+Ordenar por|Sort by
+Ordenar|Sort
+Administrar descargas|Manage downloads
+Crear portada|Create cover
+Guardar|Save
+Mosaico de portadas|Cover mosaic
+Nombre y datos|Name and details
+Eliminar playlist|Delete playlist
+Agregar a esta playlist|Add to this playlist
+Editar playlist|Edit playlist
+Aceptar|OK
+Apariencia|Appearance
+Quitar letra de la vista|Hide lyrics
+Tu perfil|Your profile
+No hay más canciones en la fila.|No more songs in the queue.
+Paleta de colores|Color palette
+Logo y nombre|Logo and name
+Personalizado|Custom
+Color del icono|Icon color
+Subir imagen de logo|Upload logo image
+Todo|All
+Música|Music
+Tus playlists|Your playlists
+Mostrar todo|Show all
+Mostrar|Show
+Recomendados|Recommended
+Recomendados para ti|Recommended for you
+Éxitos del momento|Today's hits
+En tu biblioteca|In your library
+No se pudo buscar. Revisa tu conexión e inténtalo otra vez.|Search failed. Check your connection and try again.
+Guardar Playlist|Save playlist
+Canciones relacionadas|Related songs
+Resultados principales|Top results
+Descargas offline|Offline downloads
+Descargas Offline|Offline downloads
+Reproducir|Play
+Trasladar playlists|Transfer playlists
+Texto|Text
+Archivo|File
+Analizar|Analyze
+Traer desde Spotify|Import from Spotify
+1. Abre Exportify, entra con tu cuenta de Spotify y pulsa|1. Open Exportify, sign in with your Spotify account and press
+junto a la playlist.|next to the playlist.
+2. Vuelve aquí y sube el archivo que se descargó.|2. Come back here and upload the downloaded file.
+1. Abrir Exportify|1. Open Exportify
+Analizando pistas...|Analyzing tracks...
+Todas|All
+Ninguna|None
+Detener|Stop
+Buscando el álbum...|Looking for the album...
+Sin imagen|No image
+Portada|Cover
+Foto del artista|Artist photo
+Arrástralo sobre la tarjeta. Sácalo por un borde para quitarlo.|Drag it on the card. Drag it off an edge to remove it.
+Escribe abajo para buscar canciones.|Type below to search for songs.
+Quitar|Remove
+A la fila|To queue
+A otra playlist|To another playlist
+Seleccionar|Select
+Buscando al artista...|Looking for the artist...
+Verificado|Verified
+Siguiendo|Following
+Seguir|Follow
+Populares|Popular
+Ver menos|Show less
+Ver más|Show more
+A los fans también les gusta|Fans also like
+Intentar otra vez|Try again
+Cargando...|Loading...
+Aquí no hay nada todavía.|Nothing here yet.
+Ver perfil|View profile
+Lo que escuches en este dispositivo aparecerá aquí.|What you play on this device will show up here.
+Últimas 4 semanas|Last 4 weeks
+minutos escuchados en este dispositivo|minutes listened on this device
+Lo que más escuchas|What you play most
+Artistas y programas|Artists and shows
+Todavía no hay suficiente para contar.|Not enough to count yet.
+Finalizado|Finished
+Resultados|Results
+No encontré podcasts con ese nombre.|No podcasts found with that name.
+Toca el + de un episodio y quedará guardado aquí.|Tap + on an episode and it will be saved here.
+Acerca de este episodio|About this episode
+Sin descripción.|No description.
+Ver comentarios|View comments
+No hay comentarios.|No comments.
+Comentarios|Comments
+Ver todos|View all
+De YouTube, solo para leer.|From YouTube, read only.
+Acerca del podcast|About the podcast
+Configuración|Settings
+Reparar biblioteca|Repair library
+Busca cada canción guardada en el catálogo oficial y corrige título, artista y portada. Antes de cambiar nada te enseña la lista.|Looks up every saved song in the official catalog and fixes title, artist and cover. It shows you the list before changing anything.
+Muestra en tu perfil la canción que escuchas en esta computadora. La ve quien pueda ver tu actividad.|Shows the song you play on this computer on your profile. Anyone who can see your activity will see it.
+Mostrar en Discord|Show in Discord
+El ID se saca una sola vez: en discord.com/developers/applications crea una aplicación llamada Moozify y copia su "Application ID".|You get the ID only once: at discord.com/developers/applications create an application named Moozify and copy its "Application ID".
+Conectar otro dispositivo|Connect another device
+En el otro dispositivo (misma Wi-Fi) abre una de estas direcciones y escribe el PIN.|On the other device (same Wi-Fi) open one of these addresses and type the PIN.
+Cambiar PIN y desconectar todos|Change PIN and disconnect all
+Acceso Directo en Windows|Windows shortcut
+Crea un acceso directo limpio en tu Escritorio para abrir Moozify con un clic.|Creates a shortcut on your Desktop to open Moozify with one click.
+Crear acceso directo en Escritorio|Create Desktop shortcut
+Revisar mis canciones|Check my songs
+Deshacer la última reparación|Undo last repair
+Aplicar cambios|Apply changes
+No cambiar nada|Change nothing
+Actualizar desde mi PC|Update from my PC
+Abre Moozify en tu PC, conectada a la misma Wi-Fi, y toca el botón.|Open Moozify on your PC, on the same Wi-Fi, and tap the button.
+Actualizar ahora|Update now
+Cambiar PC o PIN|Change PC or PIN
+Guardar y actualizar|Save and update
+Cargando panel técnico...|Loading technical panel...
+Ajustes avanzados de servidor, APIs y sincronización local.|Advanced server, API and local sync settings.
+Volver a Configuración|Back to Settings
+Sincronizar con PC por Wi-Fi|Sync with PC over Wi-Fi
+Buscar PC en Wi-Fi|Find PC on Wi-Fi
+Actualizar|Update
+Buscando...|Searching...
+Sin resultados.|No results.
+Cambiar foto|Change photo
+Poner foto de perfil|Add profile photo
+Perfil:|Profile:
+Principal|Main
+¿Quién eres?|Who's listening?
+Cada perfil tiene sus propios me gusta y playlists.|Each profile has its own likes and playlists.
+Crear perfil|Create profile
+Poner ese nombre al perfil actual|Give that name to this profile
+Eliminar el perfil actual|Delete this profile
+Cerrar|Close
+Buscando dispositivos activos...|Looking for active devices...
+No hay otros dispositivos. Abre Moozify en otro con la misma cuenta.|No other devices. Open Moozify on another one on the same network.
+Atrás|Back
+¿Qué quieres reproducir?|What do you want to play?
+Explorar / Trasladar|Browse / Transfer
+Tu menú|Your menu
+Expandir o contraer biblioteca|Expand or collapse library
+Crear playlist|Create playlist
+Buscar y explorar|Search and browse
+Tu biblioteca completa|Your whole library
+Cerrar panel|Close panel
+Me gusta|Like
+Retroceder 15 segundos|Back 15 seconds
+Anterior|Previous
+Reproducir / Pausar|Play / Pause
+Adelantar 15 segundos|Forward 15 seconds
+Siguiente|Next
+Repetir playlist|Repeat playlist
+Vista Ahora Suena|Now playing view
+Reproducir en otros dispositivos|Play on other devices
+Guardar offline|Save offline
+Volumen|Volume
+Reproductor|Player
+Reproducir o pausar|Play or pause
+Más opciones|More options
+Posición|Position
+Configuración de video|Video settings
+Compartir canción|Share song
+Compartir letra|Share lyrics
+Ampliar letra|Expand lyrics
+Buscar playlist|Search playlist
+Atrás sin guardar|Back without saving
+Cambiar portada|Change cover
+Nombre|Name
+Descripción|Description
+O pega el enlace de una imagen o GIF|Or paste an image or GIF link
+Volver|Back
+¿Qué te gustaría agregar?|What would you like to add?
+Nombre de la app|App name
+Tu cuenta|Your profile
+¿Qué quieres escuchar?|What do you want to hear?
+Reproducir álbum|Play album
+Guardar álbum|Save album
+Descargar álbum|Download album
+Compartir álbum|Share album
+Reproducir aleatorio|Shuffle play
+Alineación|Alignment
+Mayúsculas|Capitals
+Cerrar opciones|Close options
+Quitar de la fila|Remove from queue
+Arrastrar para ordenar|Drag to reorder
+Opciones de la playlist|Playlist options
+Descargar|Download
+Compartir|Share
+Escuchar|Listen
+Agregar|Add
+Compartir artista|Share artist
+Añadir|Add
+Descargada|Downloaded
+Guardar en tu biblioteca|Save to your library
+Buscar en tu biblioteca|Search your library
+Quitar filtro|Remove filter
+Buscar podcasts|Search podcasts
+Buscar en este programa|Search this show
+Compartir programa|Share show
+ID de aplicación|Application ID
+Tu nombre|Your name
+IP de la PC (ej. 192.168.1.50)|PC IP (e.g. 192.168.1.50)
+IP de PC (ej. 192.168.1.50)|PC IP (e.g. 192.168.1.50)
+PIN (PC: Configuración)|PIN (PC: Settings)
+PIN de la PC|PC PIN
+Selección Principal|Main mix
+Azul Real|Royal Blue
+Carmesí|Crimson
+Morado Neón|Neon Purple
+Naranja Ámbar|Amber
+Grafito|Graphite
+Índigo|Indigo
+Artista|Artist
+Sin archivo|No file
+Eliminar|Delete
+Clásico|Classic
+Ancho|Wide
+Estrecho|Narrow
+Inclinado|Slanted
+1 línea seleccionada|1 line selected
+Máximo 5 líneas.|5 lines at most.
+Máximo 8 stickers.|8 stickers at most.
+Enlace copiado.|Link copied.
+Lista copiada.|List copied.
+Copia esto|Copy this
+Copiar lista|Copy list
+Imagen guardada.|Image saved.
+Imagen guardada|Image saved
+Se detendrá al terminar el episodio|Will stop when the episode ends
+Se detendrá al terminar la canción|Will stop when the song ends
+Temporizador quitado|Timer turned off
+En tu cola|In your queue
+Repetir 1|Repeat 1
+Entendido|Got it
+Agregar a una playlist|Add to a playlist
+Reproducir a continuación|Play next
+Agregar a la fila|Add to queue
+Quitar de esta playlist|Remove from this playlist
+Orden personalizado|Custom order
+Título|Title
+Álbum|Album
+Álbumes|Albums
+Agregados recientemente|Recently added
+Dejar de fijar|Unpin
+Fijar en tu biblioteca|Pin to your library
+Agregar a otra playlist|Add to another playlist
+Primero marca alguna canción.|Select a song first.
+¿Descartar los cambios?|Discard changes?
+Descartar|Discard
+Seguir editando|Keep editing
+Este teléfono|This phone
+Este equipo|This computer
+Dispositivo|Device
+Descarga pedida|Download requested
+Conectado ahora|Connected now
+No se pudo conectar con ese dispositivo.|Couldn't connect to that device.
+No se pudo abrir el artista.|Couldn't open the artist.
+No se pudo abrir el álbum.|Couldn't open the album.
+Sencillos y EPs|Singles and EPs
+Quitar de tus episodios|Remove from your episodes
+Agregar a tus episodios|Add to your episodes
+Agregar a Tus me gusta|Add to Liked Songs
+Agregada a Tus me gusta|Added to Liked Songs
+Tus episodios|Your episodes
+Búsqueda|Search
+Descargas|Downloads
+No hay canciones descargadas en esta lista.|No downloaded songs in this list.
+Cargando letra...|Loading lyrics...
+Sin audio|No audio
+Toca reproducir para escuchar aquí|Press play to listen here
+Sin letra disponible.|No lyrics available.
+No se pudo reproducir. Prueba con otra canción.|Couldn't play it. Try another song.
+Sin repetir|Repeat off
+Repetir canción|Repeat song
+No se pudo conectar.|Couldn't connect.
+Creadas para ti|Made for you
+Para entrenar|Workout
+Fiesta|Party
+Para la fiesta|Party time
+Para relajarte|Chill
+Playlists que puedes ver|Playlists for you
+Escucha o guarda algunas canciones y vuelve.|Play or save a few songs and come back.
+Según lo que guardas en tu biblioteca|Based on your library
+Quitada de tu biblioteca|Removed from your library
+Guardada en tu biblioteca|Saved to your library
+Álbum quitado de tu biblioteca|Album removed from your library
+Álbum guardado en tu biblioteca|Album saved to your library
+Recientes|Recent
+Alfabéticamente|Alphabetical
+Por creador|By creator
+Artistas|Artists
+Agrega algo a tu biblioteca|Add something to your library
+Playlist nueva|New playlist
+Trasladar playlists de otra app|Transfer playlists from another app
+Buscar un podcast|Search a podcast
+Buscar canciones|Search songs
+Fijada arriba en tu biblioteca|Pinned to the top of your library
+Ya no está fijada|Unpinned
+Agregar perfil|Add profile
+Otro perfil para alguien de tu casa|Another profile for someone at home
+Estadísticas de reproducción|Listening stats
+Contenido reciente|Recently played
+Configuración y privacidad|Settings and privacy
+Quitado de tus episodios|Removed from your episodes
+Agregado a tus episodios|Added to your episodes
+Agregar a playlist|Add to playlist
+Descargar en otros dispositivos|Download on other devices
+Marcar como no finalizado|Mark as unplayed
+Marcar como finalizado|Mark as played
+Ir a la fila|Go to queue
+Ir al episodio|Go to episode
+Ir al programa|Go to show
+Los que sigues|You follow
+Episodios|Episodes
+Más contenido similar|More like this
+Este programa no tiene descripción.|This show has no description.
+Todos los episodios|All episodes
+Más antiguos|Oldest
+Más nuevos|Newest
+Dejar de seguir|Unfollow
+Lee conmigo|Read along
+Este episodio no tiene video.|This episode has no video.
+Cargando transcripción...|Loading transcript...
+Este episodio no tiene transcripción.|This episode has no transcript.
+Desactivados|Off
+Video en ventana flotante|Floating video window
+No se pudo abrir la ventana.|Couldn't open the window.
+Subtítulos|Subtitles
+Automática|Automatic
+Calidad del video|Video quality
+Descarga completa|Download complete
+Pega primero el ID de aplicación.|Paste the application ID first.
+Conectado con Discord.|Connected to Discord.
+Ya no se muestra.|No longer shown.
+No se pudo guardar.|Couldn't save.
+cambia la portada|changes the cover
+No hay canciones guardadas.|No saved songs.
+No se cambió nada.|Nothing was changed.
+¿Volver a la biblioteca anterior?|Restore the previous library?
+Se pierde lo que hayas guardado después de reparar.|Anything saved after the repair is lost.
+Biblioteca restaurada.|Library restored.
+Cambiar el PIN|Change the PIN
+Los dispositivos emparejados tendrán que escribir el nuevo PIN.|Paired devices will have to type the new PIN.
+Cambiar|Change
+Buscando tu PC...|Looking for your PC...
+PC encontrada. Escribe su PIN y toca Guardar y actualizar.|PC found. Type its PIN and tap Save and update.
+No la encontré: escribe su IP y su PIN.|Not found: type its IP and PIN.
+Faltan la IP o el PIN.|IP or PIN missing.
+Creando acceso directo...|Creating shortcut...
+Actualizando...|Updating...
+Ya tienes la versión más reciente.|You're up to date.
+Actualizado. Reiniciando...|Updated. Restarting...
+Celular Android|Android phone
+PC Escritorio|Desktop PC
+No se pudo leer esa imagen.|Couldn't read that image.
+No se pudo.|Something went wrong.
+Sin conexión con la laptop.|No connection to the server.
+Toca otra vez para eliminarlo|Tap again to delete it
+Sin reproducción|Nothing playing
+Primero reproduce una canción para enviarla al otro dispositivo.|Play a song first to send it to the other device.
+No se puede abrir aquí|Can't open it here
+Instala el APK nuevo, o abre exportify.net en el navegador del celular.|Install the new APK, or open exportify.net in your phone's browser.
+Faltaron canciones|Some songs are missing
+Spotify se trae con un archivo de tu playlist, completa y sin límite de 100.|Spotify playlists are imported from a file, complete and with no 100 limit.
+Enlace de una playlist pública de Deezer.|Link to a public Deezer playlist.
+Enlace de una playlist pública o no listada de YouTube o YouTube Music.|Link to a public or unlisted YouTube or YouTube Music playlist.
+Artista - Canción|Artist - Song
+Una canción por línea.|One song per line.
+Selecciona un archivo arriba o pega su contenido...|Pick a file above or paste its content...
+Archivo ZIP no válido.|Invalid ZIP file.
+Archivo no encontrado|File not found
+Contenido vacío|Empty content
+Demasiados intentos. Espera 5 minutos.|Too many attempts. Wait 5 minutes.
+Disponible solo en Windows.|Only available on Windows.
+Dispositivo no encontrado o desconectado.|Device not found or disconnected.
+El ID de la aplicación son solo números (unos 19).|The application ID is only digits (about 19).
+El archivo M3U no tiene canciones con nombre.|The M3U file has no named songs.
+El perfil original no se puede eliminar.|The original profile can't be deleted.
+Escribe un nombre.|Type a name.
+Ese perfil ya no existe.|That profile no longer exists.
+Este episodio no tiene esos subtítulos.|This episode has no such subtitles.
+ID de video no válido.|Invalid video ID.
+No encontré a este artista.|Artist not found.
+No encontré el álbum de esta canción.|Couldn't find this song's album.
+No se pudo consultar al artista.|Couldn't look up the artist.
+No se pudo consultar el álbum.|Couldn't look up the album.
+No se pudo leer la playlist de Deezer. Verifica que sea pública.|Couldn't read the Deezer playlist. Check that it's public.
+No se pudo leer la playlist de YouTube. Verifica que sea pública.|Couldn't read the YouTube playlist. Check that it's public.
+PIN incorrecto.|Wrong PIN.
+Pega un enlace de YouTube válido.|Paste a valid YouTube link.
+Solo se admiten enlaces de YouTube.|Only YouTube links are accepted.
+Ya hay 20 perfiles.|There are already 20 profiles.
+Ya hay un perfil con ese nombre.|There is already a profile with that name.
+Discord no está abierto en este equipo.|Discord isn't open on this computer.
+No pude cargar las listas de música.|Couldn't load the music lists.
+No pude abrir esa lista.|Couldn't open that list.
+No pude abrir ese podcast.|Couldn't open that podcast.
+No pude cargar los podcasts.|Couldn't load podcasts.
+No pude abrir ese episodio.|Couldn't open that episode.
+No pude cargar los comentarios.|Couldn't load the comments.
+Música mexicana|Mexican music
+Pop latino|Latin pop
+Rock en español|Rock in Spanish
+Hip-hop en español|Hip-hop in Spanish
+Para reírte|Comedy
+Entrevistas|Interviews
+Historias y misterio|Stories and mystery
+Aprende algo|Learn something
+Ciencia y tecnología|Science and tech
+Idioma|Language`;
+      const map = new Map(WORDS.split("\n").map(line => line.split("|")));
+      const word = t => map.get(t) || t;
+      // Sentences with a number or a name inside
+      const rules = [
+        [/^(\d+) canciones • (.+)$/, "$1 songs • $2"],
+        [/^(\d+) canciones$/, "$1 songs"],
+        [/^\((\d+) pistas\)$/, "($1 tracks)"],
+        [/^(\d+) pistas guardadas$/, "$1 saved tracks"],
+        [/^(\d+) canciones encontradas$/, "$1 songs found"],
+        [/^Transferir \((\d+)\)$/, "Transfer ($1)"],
+        [/^Playlist • (\d+) canciones$/, "Playlist • $1 songs"],
+        [/^Playlist • (\d+) episodios$/, "Playlist • $1 episodes"],
+        [/^Playlist de (.+) • (\d+) canciones$/, "$1's playlist • $2 songs"],
+        [/^(\d+) en este dispositivo$/, "$1 on this device"],
+        [/^Buscando "(.*)"\.\.\.$/, "Searching \"$1\"..."],
+        [/^Más de (.+) y similares$/, "More from $1 and similar"],
+        [/^Más de (.+)$/, "More from $1"],
+        [/^(.+) seguidores en Deezer$/, "$1 followers on Deezer"],
+        [/^(.+) oyentes mensuales • De YouTube Music$/, "$1 monthly listeners • From YouTube Music"],
+        [/^Nuevo en (.+)$/, "New on $1"],
+        [/^(\d+) (vez|veces) • (\d+) min$/, (m, n, v, min) => `${n} ${n === "1" ? "play" : "plays"} • ${min} min`],
+        [/^Tus episodios \((\d+)\)$/, "Your episodes ($1)"],
+        [/^Ver más episodios \((\d+)\)$/, "More episodes ($1)"],
+        [/^(\d+) me gusta$/, "$1 likes"],
+        [/^(\d+) de (\d+) canciones se pueden corregir\.(.*) Desmarca las que quieras dejar igual\.$/, "$1 of $2 songs can be fixed.$3 Uncheck the ones to keep."],
+        [/^Antes: (.*)$/, "Before: $1"],
+        [/^Revisando (\d+) de (\d+)…$/, "Checking $1 of $2…"],
+        [/^No se pudieron revisar (\d+)\.$/, "$1 couldn't be checked."],
+        [/^Listo: (\d+) canciones corregidas\.$/, "Done: $1 songs fixed."],
+        [/^Listo: (.+)$/, "Done: $1"],
+        [/^Puerto (\d+)$/, "Port $1"],
+        [/^Red Wi-Fi \((.+)\)$/, "Wi-Fi network ($1)"],
+        [/^Reproduciendo desde (.+)$/, (m, k) => `Playing from ${word(k)}`],
+        [/^En la cola de (.+?): (.*)$/, "In $1's queue: $2"],
+        [/^Sonará a continuación: (.*)$/, "Playing next: $1"],
+        [/^En la cola: (.*)$/, "In queue: $1"],
+        [/^Álbum: (.*)$/, "Album: $1"],
+        [/^¿Confirmas que quieres eliminar (.*)\?$/, "Delete $1?"],
+        [/^Quitar (\d+) repetidas$/, "Remove $1 duplicates"],
+        [/^Quitar repetidas \((\d+)\)$/, "Remove duplicates ($1)"],
+        [/^(\d+) líneas seleccionadas$/, "$1 lines selected"],
+        [/^La música se detendrá en (\d+) min$/, "Music stops in $1 min"],
+        [/^Reproduciendo en (.+)$/, "Playing on $1"],
+        [/^En pausa en (.+)$/, "Paused on $1"],
+        [/^Reproduciendo (.+)$/, "Playing $1"],
+        [/^(\d+) canciones en la fila$/, "$1 songs in the queue"],
+        [/^(\d+) de (\d+) descargadas$/, "$1 of $2 downloaded"],
+        [/^Subtítulos: (.*)$/, (m, s) => `Subtitles: ${word(s)}`],
+        [/^Calidad: (.*)$/, (m, q) => `Quality: ${word(q)}`],
+        [/^Descargando: (.*)\.\.\.$/, "Downloading: $1..."],
+        [/^Guardado: (.*)$/, "Saved: $1"],
+        [/^Guardada en este teléfono: (.*)$/, "Saved on this phone: $1"],
+        [/^Descargada: (.*)$/, "Downloaded: $1"],
+        [/^No se pudo descargar: (.*)$/, "Couldn't download: $1"],
+        [/^Reproducción transferida a (.+)\.$/, "Playback moved to $1."],
+        [/^Álbum • (.*)$/, "Album • $1"],
+        [/^de (.+)$/, "by $1"],
+        [/^No se pudo buscar\. \((.*)\)$/, "Search failed. ($1)"],
+        [/^Color (\d+)$/, "Color $1"]
+      ];
+      const translate = raw => {
+        const text = raw.trim().replace(/\s+/g, " ");
+        if (!text) return raw;
+        let out = map.get(text);
+        if (out === undefined) {
+          const rule = rules.find(([re]) => re.test(text));
+          if (rule) out = text.replace(rule[0], rule[1]);
+        }
+        return out === undefined || out === text ? raw : raw.replace(raw.trim(), () => out);
+      };
+      // Lyrics, names and descriptions belong to the songs: they stay as they are
+      const theirs = "script,style,textarea,pre,.lyric-line,.pick-line,#np-line,#pod-sub,.t-title,.np-title,.clamp";
+      const ATTRS = ["placeholder", "title", "aria-label"];
+      const visit = node => {
+        if (node.nodeType === 3) {
+          if (node.parentElement?.closest(theirs)) return;
+          const next = translate(node.nodeValue);
+          if (next !== node.nodeValue) node.nodeValue = next;
+        } else if (node.nodeType === 1) {
+          for (const name of ATTRS) {
+            const value = node.getAttribute(name);
+            if (value === null) continue;
+            const next = translate(value);
+            if (next !== value) node.setAttribute(name, next);
+          }
+          node.childNodes.forEach(visit);
+        }
+      };
+      document.documentElement.lang = "en";
+      new MutationObserver(list => {
+        for (const change of list) {
+          if (change.type === "childList") change.addedNodes.forEach(visit);
+          else visit(change.target);
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+      visit(document.documentElement);
+      document.addEventListener("DOMContentLoaded", () => visit(document.documentElement));
+    })();
+  </script>
   <script>
     const audio = document.getElementById("audio-player");
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2481,7 +3054,7 @@
         artistCard.innerHTML = `
           ${a.picture ? `<img src="${esc(a.picture)}" alt="" loading="lazy" />` : ""}
           <div>
-            <span style="min-width:0;"><b style="font-size:1.2rem;">${esc(a.name)}</b><br><span class="npf-sub">${Number(a.fans).toLocaleString("es")} seguidores en Deezer</span></span>
+            <span style="min-width:0;"><b style="font-size:1.2rem;">${esc(a.name)}</b><br><span class="npf-sub">${Number(a.fans).toLocaleString(LOCALE)} seguidores en Deezer</span></span>
             <button class="btn-outline" onclick="openArtist(${jsArg(a.name)})">Ver artista</button>
           </div>`;
         artistCard.hidden = false;
@@ -3989,7 +4562,7 @@
         g.fillText(text, 0, 0);
         g.restore();
       };
-      const cased = text => look.upper ? text.toLocaleUpperCase("es") : text;
+      const cased = text => look.upper ? text.toLocaleUpperCase(LOCALE) : text;
 
       if (kind === "song") {
         box(90, 140, W - 180, 1070);
@@ -5993,7 +6566,7 @@
       showPage("recents", null, recordHist);
       let day = "";
       viewBox().innerHTML = tintHeader("Contenido reciente", "#333") + (playLog.map((t, i) => {
-        const date = new Date(t.at).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+        const date = new Date(t.at).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
         const head = date !== day ? `<h2 class="section-title">${esc(day = date)}</h2>` : "";
         return head + queueRow(t, `playRecent(${i})`);
       }).join("") || `<p class="page-note">Lo que escuches en este dispositivo aparecerá aquí.</p>`);
@@ -6064,7 +6637,7 @@
       const date = new Date(`${iso.slice(0, 10)}T12:00:00`);
       const options = { day: "numeric", month: "short" };
       if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
-      return date.toLocaleDateString("es", options);
+      return date.toLocaleDateString(LOCALE, options);
     }
 
     const minutesText = seconds => {
@@ -6818,6 +7391,14 @@
         <div class="info-card">
           <strong style="font-size:1rem; display:block; margin-bottom:12px;">Apariencia</strong>
           <div id="settings-appearance-body"></div>
+        </div>
+
+        <div class="info-card">
+          <strong style="font-size:1rem; display:block; margin-bottom:10px;">Idioma / Language</strong>
+          <div style="display:flex; gap:8px;">
+            <button class="${LANG === "es" ? "btn-primary" : "btn-outline"}" onclick="setLanguage('es')">Español</button>
+            <button class="${LANG === "en" ? "btn-primary" : "btn-outline"}" onclick="setLanguage('en')">English</button>
+          </div>
         </div>
 
         <div id="discord-card" class="info-card" style="display:none;">
