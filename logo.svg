@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180">
+  <defs>
+    <style>
+      .brand-text {
+        font-family: 'Montserrat', 'Circular', 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+        font-weight: 800;
+        font-size: 98px;
+        letter-spacing: -3px;
+        fill: #6A58FF;
+      }
+    </style>
+  </defs>
+  <circle cx="90" cy="90" r="84" fill="#6A58FF"/>
+  <path d="M 54 49 Q 90 73 126 49" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 43 72 Q 90 104 137 72" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 32 95 Q 90 137 148 95" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <text x="196" y="124" class="brand-text">Moozify</text>
+</svg>

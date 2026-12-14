@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.log
+*.apk
+*.keystore
+Descargas_Moozify/
+_android_tools/
+_android_apk_build/
+.app_profile/
+branding.json
+lan_access.json
+discord.json
+custom-logo.*
