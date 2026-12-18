@@ -1,4 +1,4 @@
-const CACHE_NAME = "moozify-shell-v1.1.2";
+const CACHE_NAME = "moozify-shell-v1.1.3";
 const SHELL_ASSETS = [
   "/icon.png",
   "/logo.svg"

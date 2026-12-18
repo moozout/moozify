@@ -2676,6 +2676,7 @@ Idioma|Language`;
     }
 
     async function restorePlaybackState() {
+      const startToken = loadToken;
       let st = JSON.parse(localStorage.getItem(mine("moozify_playback_v1")) || "null");
       try {
         const res = await fetch(withProfile("/api/playback"));
@@ -2688,7 +2689,8 @@ Idioma|Language`;
         }
       } catch (e) {}
 
-      if (!st) return;
+      // If a song was started while this was loading, that one wins
+      if (!st || loadToken !== startToken) return;
       if (typeof st.volume === "number") {
         audio.volume = Math.max(0, Math.min(1, st.volume));
         const vs = document.getElementById("vol-slider");
@@ -3202,6 +3204,10 @@ Idioma|Language`;
         tx.oncomplete = () => res();
       });
     }
+    // Many covers arrive one after another: draw the sidebar once, not once per cover
+    let sidebarTimer = 0;
+    const scheduleSidebar = () => { clearTimeout(sidebarTimer); sidebarTimer = setTimeout(renderSidebar, 60); };
+
     async function loadAllCovers() {
       try {
         const idb = await openCoverDB();
@@ -3217,7 +3223,7 @@ Idioma|Language`;
                 applyAppearance(false);
               } else {
                 coverCache[k] = g.result;
-                renderSidebar();
+                scheduleSidebar();
               }
             };
           });
@@ -7938,22 +7944,27 @@ Idioma|Language`;
     async function startApp() {
       const viewAtStart = currentView;
       applyAppearance(false);
-      await loadDeviceSongs();
-      const online = !DEVICE_STORAGE || await laptopReachable();
+      // What does not depend on the rest goes at the same time
+      const [, online] = await Promise.all([loadDeviceSongs(), DEVICE_STORAGE ? laptopReachable() : true]);
       offlineOnly = !online;
-      if (online) await loadLibraryFromServer();
-      await loadAllCovers();
-      await refreshOfflineList();
+      loadAllCovers();
       renderSidebar();
-      await restorePlaybackState();
-      appReady = true;
-      // Loading can take a few seconds on a phone: do not pull the user back to Home if they already went somewhere
+      // Home shows at once with what this device has; the server's copy refreshes it right after
+      // (the user may have gone somewhere else while loading: do not pull them back)
       if (currentView === viewAtStart) {
         if (online) openHome();
         else openOfflineView();
       }
+      const shown = currentView;
       // This version started fine: keep it
       fetch("/api/update/confirm", { method: "POST" }).catch(() => {});
+      const dbBefore = db;
+      await Promise.all([online ? loadLibraryFromServer() : null, refreshOfflineList()]);
+      renderSidebar();
+      if (online && db !== dbBefore && currentView === shown && shown.type === "home") openHome(false);
+      // The saved song and its audio load behind the scenes
+      await restorePlaybackState();
+      appReady = true;
     }
   
     /* =====================================================================
@@ -8477,8 +8488,11 @@ Idioma|Language`;
     } else {
       startApp();
       checkProfile();
-      sendDeviceHeartbeat();
-      setInterval(sendDeviceHeartbeat, 2500);
+      // Asks for commands every 2.5 s; with the app hidden and paused, every 6 s
+      (function heartbeatLoop() {
+        sendDeviceHeartbeat();
+        setTimeout(heartbeatLoop, document.hidden && audio.paused ? 6000 : 2500);
+      })();
     }
 
 </script>
