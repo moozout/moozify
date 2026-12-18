@@ -430,7 +430,7 @@ android {
         applicationId "com.moozify.libre"
         minSdk 24
         targetSdk 34
-        versionCode 1001
+        versionCode 1003
         versionName "3.9.6"
 
         ndk {
@@ -491,7 +491,7 @@ dependencies {
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale">
         </activity>
         <activity-alias
             android:name=".IconIndigo"

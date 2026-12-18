@@ -687,6 +687,14 @@
     .prog-wrap { width: 100%; height: 8px; background: #282828; border-radius: 99px; overflow: hidden; margin: 8px 0; }
     .prog-fill { height: 100%; width: 0%; background: var(--brand-cobalt); transition: width 0.2s; }
 
+    .transfer-chip { position: fixed; right: 16px; bottom: 104px; width: min(340px, calc(100vw - 32px)); z-index: 3900; padding: 10px 12px 8px; border-radius: 12px; background: #2a2a2a; color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); font-size: 0.82rem; }
+    .transfer-chip .tc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .transfer-chip .tc-name { color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .transfer-chip .tc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .transfer-chip .tc-btn { padding: 4px 11px; font-size: 0.76rem; width: auto; height: auto; }
+    .transfer-chip .prog-wrap { margin: 6px 0 4px; }
+    @media (max-width: 820px) { .transfer-chip { left: 16px; right: 16px; width: auto; bottom: 150px; } }
+
     /* Modals */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
@@ -2376,6 +2384,16 @@ Entrevistas|Interviews
 Historias y misterio|Stories and mystery
 Aprende algo|Learn something
 Ciencia y tecnología|Science and tech
+Trasladando|Transferring
+Traslado interrumpido|Transfer interrupted
+Traslado listo|Transfer done
+Traslado detenido|Transfer stopped
+Traslado en curso|Transfer in progress
+Espera a que termine, o detenlo, para empezar otro.|Wait for it to finish, or stop it, to start another.
+Puedes salir de esta pantalla: el traslado sigue en segundo plano.|You can leave this screen: the transfer keeps going in the background.
+Abrir|Open
+Continuar|Continue
+Descartar|Discard
 Idioma|Language`;
       const map = new Map(WORDS.split("\n").map(line => line.split("|")));
       const word = t => map.get(t) || t;
@@ -2435,6 +2453,8 @@ Idioma|Language`;
         [/^Álbum • (.*)$/, "Album • $1"],
         [/^de (.+)$/, "by $1"],
         [/^No se pudo buscar\. \((.*)\)$/, "Search failed. ($1)"],
+        [/^(\d+) sin coincidencia$/, "$1 without a match"],
+        [/^No se encontró una versión que coincida para (\d+) canción\(es\); no se añadieron\.$/, "No matching version was found for $1 song(s); they were not added."],
         [/^Color (\d+)$/, "Color $1"]
       ];
       const translate = raw => {
@@ -3983,6 +4003,7 @@ Idioma|Language`;
         </div>
       `;
       setTransferSource(transferSource);
+      renderTransferProgress();
     }
 
     const TRANSFER_SOURCES = {
@@ -4080,35 +4101,110 @@ Idioma|Language`;
       }
     }
 
-    let transferCancelFlag = false;
+    // ---------- Transfer in the background: it goes on when you change screen, and shows its progress everywhere ----------
+    let transferJob = null;   // { name, selected, matched, i, cancel, cur, plId, state: running | paused | done | stopped }
+    const TRANSFER_KEY = "moozify_transfer_job";
+
+    function saveTransferJob() {
+      const j = transferJob;
+      try {
+        if (!j || j.state === "done" || j.state === "stopped") localStorage.removeItem(mine(TRANSFER_KEY));
+        else localStorage.setItem(mine(TRANSFER_KEY), JSON.stringify({ name: j.name, selected: j.selected, matched: j.matched, i: j.i }));
+      } catch (e) {}
+    }
+
+    function renderTransferChip() {
+      let chip = document.getElementById("transfer-chip");
+      const j = transferJob;
+      if (!j) { chip?.remove(); return; }
+      if (!chip) {
+        chip = document.body.appendChild(document.createElement("div"));
+        chip.id = "transfer-chip";
+        chip.className = "transfer-chip";
+        chip.onclick = () => { if (transferJob && (transferJob.state === "running" || transferJob.state === "paused")) openTransfer(); };
+      }
+      chip.style.cursor = j.state === "running" || j.state === "paused" ? "pointer" : "default";
+      const btn = (fn, label) => `<button class="btn-outline tc-btn" onclick="event.stopPropagation(); ${fn}()">${label}</button>`;
+      const title = { running: "Trasladando", paused: "Traslado interrumpido", done: "Traslado listo", stopped: "Traslado detenido" }[j.state];
+      const actions = j.state === "running" ? btn("stopTransferJob", "Detener")
+        : j.state === "paused" ? btn("resumeTransferJob", "Continuar") + btn("dismissTransferJob", "Descartar")
+        : (j.plId ? btn("openTransferResult", "Abrir") : "") + btn("dismissTransferJob", "Cerrar");
+      chip.innerHTML = `
+        <div class="tc-row"><strong>${title}</strong><span class="tc-actions">${actions}</span></div>
+        <div class="tc-name" id="tc-cur"></div>
+        <div class="prog-wrap"><div class="prog-fill" id="tc-fill"></div></div>
+        <div class="tc-row"><span id="tc-stats"></span><span id="tc-miss"></span></div>`;
+      updateTransferChip();
+    }
+
+    function updateTransferChip() {
+      const j = transferJob;
+      if (!j) return;
+      const total = j.selected.length;
+      const pct = total ? Math.round((j.i / total) * 100) : 0;
+      const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+      const finished = j.state === "done" || j.state === "stopped";
+      const missing = finished ? total - j.matched.length : 0;
+      set("tc-cur", e => { e.textContent = j.state === "running" && j.cur ? j.cur : j.name; });
+      set("tc-fill", e => { e.style.width = `${pct}%`; });
+      set("tc-stats", e => { e.textContent = `${j.i} / ${total}`; });
+      set("tc-miss", e => { e.textContent = missing > 0 ? `${missing} sin coincidencia` : ""; });
+      // The panel of the Transfer screen, when it is open
+      set("tr-prog-cur", e => { e.textContent = j.cur || j.name; });
+      set("tr-prog-fill", e => { e.style.width = `${pct}%`; });
+      set("tr-prog-pct", e => { e.textContent = `${pct}%`; });
+      set("tr-prog-stats", e => { e.textContent = `${j.i} / ${total}`; });
+    }
+
+    // What the Transfer screen shows while a transfer is on (also when you come back to it)
+    function renderTransferProgress() {
+      const step2 = document.getElementById("transfer-step2");
+      const j = transferJob;
+      if (!step2 || !j || (j.state !== "running" && j.state !== "paused")) return;
+      step2.innerHTML = `
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:8px;">Puedes salir de esta pantalla: el traslado sigue en segundo plano.</p>
+          <strong style="display:block; font-size:0.9rem; margin-bottom:8px;">${esc(j.name)}</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span id="tr-prog-cur" style="font-size:0.85rem;"></span>
+            <span id="tr-prog-pct" style="font-weight:800; color:var(--brand-bright);">0%</span>
+          </div>
+          <div class="prog-wrap"><div id="tr-prog-fill" class="prog-fill"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span id="tr-prog-stats" style="font-size:0.8rem; color:var(--text-sub);"></span>
+            <button class="btn-outline" style="padding:5px 12px; font-size:0.78rem;" onclick="${j.state === "running" ? "stopTransferJob" : "resumeTransferJob"}()">${j.state === "running" ? "Detener" : "Continuar"}</button>
+          </div>
+        </div>`;
+      updateTransferChip();
+    }
+
     async function executeTransfer() {
+      if (transferJob && (transferJob.state === "running" || transferJob.state === "paused")) {
+        notice("Traslado en curso", "Espera a que termine, o detenlo, para empezar otro.");
+        return;
+      }
       const selected = [];
       document.querySelectorAll(".tr-chk:checked").forEach(chk => {
         selected.push(transferPreview[parseInt(chk.dataset.idx)]);
       });
       if (!selected.length) return;
-      transferCancelFlag = false;
-      const plName = document.getElementById("transfer-pl-name").value.trim() || "Playlist";
-      const step2 = document.getElementById("transfer-step2");
-      step2.innerHTML = `
-        <div style="border-top:1px solid var(--border); padding-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <strong id="tr-prog-cur" style="font-size:0.85rem;">...</strong>
-            <span id="tr-prog-pct" style="font-weight:800; color:var(--brand-bright);">0%</span>
-          </div>
-          <div class="prog-wrap"><div id="tr-prog-fill" class="prog-fill"></div></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <span id="tr-prog-stats" style="font-size:0.8rem; color:var(--text-sub);">0 / ${selected.length}</span>
-            <button class="btn-outline" style="padding:5px 12px; font-size:0.78rem;" onclick="transferCancelFlag=true">Detener</button>
-          </div>
-        </div>
-      `;
+      const name = document.getElementById("transfer-pl-name").value.trim() || "Playlist";
+      transferJob = { name, selected, matched: [], i: 0, cancel: false, cur: "", plId: null, state: "running" };
+      runTransferJob();
+    }
 
-      const matchedTracks = [];
-      for (let i = 0; i < selected.length; i++) {
-        if (transferCancelFlag) break;
-        const tr = selected[i];
-        (document.getElementById("tr-prog-cur") || {}).textContent = tr.artist ? `${tr.artist} — ${tr.title}` : tr.title;
+    async function runTransferJob() {
+      const j = transferJob;
+      if (!j) return;
+      j.state = "running";
+      j.cancel = false;
+      renderTransferChip();
+      renderTransferProgress();
+      saveTransferJob();
+      while (j.i < j.selected.length && !j.cancel && transferJob === j) {
+        const tr = j.selected[j.i];
+        j.cur = tr.artist ? `${tr.artist} — ${tr.title}` : tr.title;
+        updateTransferChip();
         try {
           const res = await fetch("/api/transfer/match_one", {
             method: "POST",
@@ -4116,23 +4212,62 @@ Idioma|Language`;
             body: JSON.stringify({ track: tr })
           });
           const data = await res.json();
-          if (data.matched) matchedTracks.push(data.matched);
+          if (data.matched) j.matched.push(data.matched);
         } catch (e) {}
-        const pct = Math.round(((i + 1) / selected.length) * 100);
-        if (document.getElementById("tr-prog-fill")) {
-          document.getElementById("tr-prog-fill").style.width = `${pct}%`;
-          document.getElementById("tr-prog-pct").textContent = `${pct}%`;
-          document.getElementById("tr-prog-stats").textContent = `${i + 1} / ${selected.length}`;
-        }
+        if (transferJob !== j) return;
+        j.i++;
+        saveTransferJob();
+        updateTransferChip();
       }
-
-      const newPl = { id: "pl_" + Date.now(), name: plName, desc: "", coverUrl: "", tracks: matchedTracks };
-      db.playlists.push(newPl);
-      saveDB();
-      openPlaylist(newPl.id);
-      const missing = selected.length - matchedTracks.length;
-      if (missing && !transferCancelFlag) notice("Faltaron canciones", `No se encontró una versión que coincida para ${missing} canción(es); no se añadieron.`);
+      if (transferJob === j) finishTransferJob(j);
     }
+
+    function finishTransferJob(j) {
+      const stopped = j.i < j.selected.length;
+      if (j.matched.length) {
+        const pl = { id: "pl_" + Date.now(), name: j.name, desc: "", coverUrl: "", tracks: j.matched };
+        db.playlists.push(pl);
+        saveDB();
+        j.plId = pl.id;
+      }
+      j.state = stopped ? "stopped" : "done";
+      saveTransferJob();
+      const missing = j.selected.length - j.matched.length;
+      if (currentView.type === "transfer" && j.plId) {
+        // Whoever was watching the screen goes to the new playlist, as always
+        transferJob = null;
+        renderTransferChip();
+        openPlaylist(j.plId);
+        if (missing && !stopped) notice("Faltaron canciones", `No se encontró una versión que coincida para ${missing} canción(es); no se añadieron.`);
+        return;
+      }
+      renderTransferChip();
+      const step2 = document.getElementById("transfer-step2");
+      if (step2 && currentView.type === "transfer") step2.innerHTML = "";
+    }
+
+    function stopTransferJob() { if (transferJob) transferJob.cancel = true; }
+    function resumeTransferJob() { if (transferJob && transferJob.state === "paused") runTransferJob(); }
+    function dismissTransferJob() { transferJob = null; saveTransferJob(); renderTransferChip(); }
+    function openTransferResult() {
+      const id = transferJob?.plId;
+      dismissTransferJob();
+      if (id) openPlaylist(id);
+    }
+
+    // If the app was closed mid-way, offer to go on from where it stopped
+    function restoreTransferJob() {
+      if (transferJob) return;
+      try {
+        const raw = localStorage.getItem(mine(TRANSFER_KEY));
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (!s.selected?.length || s.i >= s.selected.length) { localStorage.removeItem(mine(TRANSFER_KEY)); return; }
+        transferJob = { name: s.name, selected: s.selected, matched: s.matched || [], i: s.i, cancel: false, cur: "", plId: null, state: "paused" };
+        renderTransferChip();
+      } catch (e) {}
+    }
+    setTimeout(restoreTransferJob, 1500);
 
     // ---------- Album page (opens from the name of the song) ----------
     let albumData = null, albumWatch = null;
@@ -7801,6 +7936,7 @@ Idioma|Language`;
     }
 
     async function startApp() {
+      const viewAtStart = currentView;
       applyAppearance(false);
       await loadDeviceSongs();
       const online = !DEVICE_STORAGE || await laptopReachable();
@@ -7811,8 +7947,11 @@ Idioma|Language`;
       renderSidebar();
       await restorePlaybackState();
       appReady = true;
-      if (online) openHome();
-      else openOfflineView();
+      // Loading can take a few seconds on a phone: do not pull the user back to Home if they already went somewhere
+      if (currentView === viewAtStart) {
+        if (online) openHome();
+        else openOfflineView();
+      }
       // This version started fine: keep it
       fetch("/api/update/confirm", { method: "POST" }).catch(() => {});
     }
